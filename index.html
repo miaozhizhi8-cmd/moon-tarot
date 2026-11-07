@@ -71,10 +71,103 @@ if(deck.length!==78||new Set(deck.map(c=>c.file)).size!==78||deck.some(c=>!c.nam
 </script><style>
 .ritual-scene{height:265px;position:relative;display:grid;place-items:center}.ritual-pack{position:relative;width:82px;height:140px}.ritual-back{position:absolute;inset:0;width:82px;height:140px;object-fit:cover;border-radius:7px;box-shadow:0 5px 15px #0006;will-change:transform}.ritual-caption{position:absolute;bottom:7px;color:#a28a64;font-size:11px;letter-spacing:3px}.ritual-face{position:relative;perspective:850px;aspect-ratio:300/527}.ritual-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s ease}.ritual-face.show .ritual-flip{transform:rotateY(180deg)}.ritual-front,.ritual-rear{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.ritual-front{transform:rotateY(180deg)}.card .ritual-rear img{width:100%;height:100%;object-fit:cover}.card .ritual-front img{width:100%;height:100%;object-fit:contain}.card .ritual-front img.reversed{transform:rotate(180deg)}.card.ritual-deal{animation:ritual-deal .4s ease both;animation-delay:var(--deal-delay)}@keyframes ritual-deal{from{opacity:0;transform:translateY(-25px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}@media(prefers-reduced-motion:reduce){.ritual-flip{transition:none}.card.ritual-deal{animation:none}}
 </style><script>
-const waiteBack='https://www.groveandgrotto.com/cdn/shop/products/smith-waite-07553.jpg?v=1716346283&width=500';
-const backReady=new Promise(resolve=>{const img=new Image();let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);resolve(ok)};const timer=setTimeout(()=>finish(false),10000);img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=waiteBack});
-const delay=ms=>new Promise(r=>setTimeout(r,ms));
-reveal=async function(){busy=true;const token=round;const valid=()=>round===token;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;$('hint').textContent='';$('slots').classList.add('hidden');const scene=document.createElement('div');scene.className='ritual-scene';scene.setAttribute('role','status');scene.innerHTML='<div class="ritual-pack"></div><div class="ritual-caption">洗牌</div>';$('slots').parentElement.append(scene);const pack=scene.querySelector('.ritual-pack');const caption=scene.querySelector('.ritual-caption');const resultsPromise=Promise.all(drawn.map(d=>new Promise(resolve=>{const img=new Image();let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);resolve({d,img,ok})};const timer=setTimeout(()=>finish(false),12000);img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=url(d.card)})));const hasBack=await backReady;if(!valid()){scene.remove();return}const cards=[];if(hasBack){for(let i=0;i<5;i++){const img=document.createElement('img');img.src=waiteBack;img.alt='韦特塔罗玫瑰与百合牌背';img.className='ritual-back';img.style.transform=`translate(${i*1.2}px,${-i*1.2}px)`;pack.append(img);cards.push(img)}if(!reduced){const animations=cards.map((c,i)=>c.animate([{transform:`translate(${i}px,${-i}px) rotate(0deg)`},{transform:`translate(${i%2?-48:38}px,${i%2?-12:8}px) rotate(${i%2?-9:7}deg)`},{transform:`translate(${i}px,${-i}px) rotate(0deg)`}],{duration:520,iterations:2,easing:'ease-in-out'}));await Promise.all(animations.map(a=>a.finished));if(!valid()){scene.remove();return}caption.textContent='切牌';await Promise.all(cards.map((c,i)=>c.animate([{transform:`translate(${i}px,${-i}px)`},{transform:`translate(${i<2?-92:i<4?0:92}px,${i%2?-3:0}px)`}],{duration:420,fill:'forwards',easing:'ease-in-out'}).finished));await delay(220);if(!valid()){scene.remove();return}await Promise.all(cards.map((c,i)=>c.animate([{transform:`translate(${i<2?-92:i<4?0:92}px,${i%2?-3:0}px)`},{transform:`translate(${4-i}px,${i-4}px)`}],{duration:420,fill:'forwards',easing:'ease-in-out'}).finished))}}caption.textContent='抽牌';const results=await resultsPromise;if(!valid()){scene.remove();return}scene.remove();$('slots').innerHTML='';const faces=[];results.sort((a,b)=>a.d.slot-b.d.slot).forEach(({d,img,ok},index)=>{const card=document.createElement('div');card.className='card ritual-deal';card.style.setProperty('--deal-delay',Math.min(index*90,650)+'ms');const face=document.createElement('div');face.className='ritual-face';const flip=document.createElement('div');flip.className='ritual-flip';const front=document.createElement('div');front.className='ritual-front';img.className=d.reverse?'reversed':'';img.alt=d.card.name+' · '+(d.reverse?'逆位':'正位');front.append(img);const rear=document.createElement('div');rear.className='ritual-rear';if(hasBack){const back=document.createElement('img');back.src=waiteBack;back.alt='韦特塔罗牌背';rear.append(back)}flip.append(rear,front);face.append(flip);card.append(face);faces.push(face);const title=document.createElement('h3');title.textContent=d.card.name+' · '+(d.reverse?'逆位':'正位');title.style.visibility=hasBack&&!reduced?'hidden':'visible';card.append(title);if(!ok){const retry=document.createElement('button');retry.className='secondary';retry.textContent='重新加载牌面';retry.onclick=()=>{img.src=url(d.card)+'&retry='+Date.now()};card.append(retry)}$('slots').append(card);if(!hasBack||reduced)face.classList.add('show')});$('slots').classList.remove('hidden');if(hasBack&&!reduced){await delay(450);for(const face of faces){if(!valid())return;face.classList.add('show');face.parentElement.querySelector('h3').style.visibility='visible';await delay(90)}await delay(550)}if(!valid())return;$('actions').classList.remove('hidden');refreshContinue();busy=false};
+// Alternate scans of the same Rider–Waite–Smith deck, hosted by tarot-api.
+function cardImage(card) {
+  const majorIndex = majorFiles.indexOf(card.file);
+  const suits = {Wands:'wa', Cups:'cu', Swords:'sw', Pents:'pe'};
+  const code = majorIndex >= 0
+    ? 'ar' + String(majorIndex).padStart(2, '0')
+    : card.file.replace(/^(Wands|Cups|Swords|Pents)/, suit => suits[suit]).slice(0, -4);
+  return 'https://raw.githubusercontent.com/sixseeds/tarot-api/main/cards/' +
+    code + '.jpg';
+}
+
+function loadFace(card, picture, status, retry, token) {
+  const sources = [cardImage(card), url(card)];
+  retry.hidden = true;
+  picture.hidden = true;
+  status.textContent = '牌面加载中…';
+  function attempt(index) {
+    const timer = setTimeout(() => finish(false), 4500);
+    function finish(ok) {
+      clearTimeout(timer);
+      picture.onload = picture.onerror = null;
+      if (round !== token) return;
+      if (ok) {
+        picture.hidden = false;
+        status.hidden = true;
+        return;
+      }
+      picture.removeAttribute('src');
+      if (index + 1 < sources.length) {
+        attempt(index + 1);
+        return;
+      }
+      status.textContent = '牌面暂未加载';
+      retry.hidden = false;
+    }
+    picture.onload = () => finish(true);
+    picture.onerror = () => finish(false);
+    picture.src = sources[index];
+  }
+  status.hidden = false;
+  attempt(0);
+}
+
+reveal = function() {
+  busy = true;
+  const token = round;
+  const slots = $('slots');
+  const hint = $('hint');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scene = document.createElement('div');
+  scene.className = 'shuffle-scene ritual-scene';
+  scene.innerHTML = '<div class="shuffle-pack" aria-hidden="true"><div class="shuffle-card">☾</div><div class="shuffle-card">✧</div><div class="shuffle-card">☾</div></div>';
+  slots.classList.add('hidden');
+  slots.parentElement.append(scene);
+  slots.replaceChildren();
+
+  for (const d of [...drawn].sort((a, b) => a.slot - b.slot)) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const face = document.createElement('div');
+    face.className = 'card-picture';
+    const picture = new Image();
+    picture.alt = d.card.name;
+    picture.className = d.reverse ? 'reversed' : '';
+    const status = document.createElement('span');
+    face.append(picture, status);
+    const title = document.createElement('h3');
+    title.textContent = d.card.name + ' · ' + (d.reverse ? '逆位' : '正位');
+    const retry = document.createElement('button');
+    retry.className = 'secondary retry-face';
+    retry.textContent = '重试牌面';
+    retry.onclick = () => loadFace(d.card, picture, status, retry, token);
+    card.append(face, title, retry);
+    slots.append(card);
+    retry.onclick();
+  }
+
+  function showResults() {
+    scene.remove();
+    if (round !== token) return;
+    hint.textContent = '抽牌完成';
+    slots.classList.remove('hidden');
+    $('actions').classList.remove('hidden');
+    refreshContinue();
+    busy = false;
+  }
+  hint.setAttribute('aria-live', 'polite');
+  if (reduced) {
+    showResults();
+    return;
+  }
+  hint.textContent = '洗牌中 · 2 秒后揭晓';
+  setTimeout(() => {
+    if (round === token) hint.textContent = '即将揭晓 · 1 秒';
+  }, 1000);
+  setTimeout(showResults, 2000);
+};
 const startWithRitual=start;start=function(i){document.querySelectorAll('.ritual-scene').forEach(s=>{s.getAnimations({subtree:true}).forEach(a=>a.cancel());s.remove()});startWithRitual(i)};
 </script><script>
 const startWithoutThreeLabels=start;start=function(i){startWithoutThreeLabels(i);if(i===0)$('slots').querySelectorAll('.label').forEach(label=>label.remove())};
@@ -83,4 +176,9 @@ const startWithoutThreeLabels=start;start=function(i){startWithoutThreeLabels(i)
 </style><script>
 const startOnCloth=start;start=function(i){startOnCloth(i);$('slots').innerHTML='';$('slots').parentElement.classList.add('empty-table')};
 const revealOnCloth=reveal;reveal=async function(){$('slots').parentElement.classList.remove('empty-table');await revealOnCloth()};
-</script></body></html>
+</script><style>
+.card-picture{position:relative;aspect-ratio:300/527;display:grid;place-items:center;background:#30291e;border-radius:5px;color:#d1b993;font-size:11px;text-align:center;padding:0 4px}
+.card-picture img{position:absolute;inset:0;height:100%}
+.card-picture img[hidden],.retry-face[hidden]{display:none}
+.retry-face{min-height:44px;padding:8px 9px;letter-spacing:0;margin-top:6px}
+</style></body></html>
