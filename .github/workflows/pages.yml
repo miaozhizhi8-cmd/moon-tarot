@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p public
           cp index.html public/index.html
-          mkdir -p public/cards
+          mkdir -p public/cards/thumbs
           python - <<'PY'
           from pathlib import Path
 
@@ -52,6 +52,8 @@ jobs:
                   picture = ImageOps.exif_transpose(card).convert('RGB')
                   picture.thumbnail((560, 980), Image.Resampling.LANCZOS)
                   picture.save(target / f'{name}.jpg', quality=86, optimize=True)
+                  picture.thumbnail((210, 369), Image.Resampling.LANCZOS)
+                  picture.save(target / 'thumbs' / f'{name}.jpg', quality=74, optimize=True)
           PY
           touch public/.nojekyll
       - uses: actions/upload-pages-artifact@v3
