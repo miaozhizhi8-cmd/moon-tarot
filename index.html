@@ -354,13 +354,16 @@ const startWithRitual=start;start=function(i){document.querySelectorAll('.ritual
 function renderSpreadGuide(spread) {
   const guide = $('spreadGuide');
   const slots = $('slots');
+  const table = slots.parentElement;
+  const tracks = spread.positions ? Math.max(...spread.positions.map(p => p.x)) + 2 : spread.labels.length * 2;
   guide.hidden = !spread.positions;
   slots.toggleAttribute('data-layout', Boolean(spread.positions));
-  slots.style.setProperty('--layout-rows', spread.positions ? Math.max(...spread.positions.map(p => p.y)) + 1 : 1);
+  table.style.setProperty('--layout-rows', spread.positions ? Math.max(...spread.positions.map(p => p.y)) + 1 : 1);
+  table.style.setProperty('--layout-tracks', tracks);
+  table.toggleAttribute('data-dense', tracks > 8);
   if (!spread.positions) return;
   slots.style.removeProperty('grid-template-columns');
   slots.style.removeProperty('max-width');
-  slots.style.setProperty('--layout-tracks', Math.max(...spread.positions.map(p => p.x)) + 2);
   $('spreadUse').textContent = spread.use;
   $('spreadExample').textContent = spread.example;
   const positions = spread.positions.map(({label, meaning}) => {
@@ -381,7 +384,6 @@ function renderStandbyCards(spread) {
     const back = document.createElement('div');
     back.className = 'slot standby-card';
     back.setAttribute('aria-hidden', 'true');
-    back.innerHTML = '<span class="standby-card-front"></span>';
     card.append(back);
     placeCard(card, spread.positions?.[index], index);
     return card;
@@ -396,10 +398,7 @@ start = function(i) {
   window.scrollTo(0, 0);
 };
 </script><style>
-.slot.standby-card{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;min-height:0;aspect-ratio:300/527;border:0;border-radius:7px;background:none}
-.slot.standby-card::after,.standby-card-front{position:absolute;inset:0;border-radius:inherit}
-.slot.standby-card::after{content:'';display:block;z-index:-2;background:#51432c;transform:translate(2px,4px)}
-.standby-card-front{z-index:-1;background:#1b1813;box-shadow:0 3px 9px #120f0b70}
+.slot.standby-card{position:relative;display:grid;place-items:center;width:100%;min-height:0;aspect-ratio:300/527;border:0;border-radius:7px;background:#1b1813;box-shadow:0 3px 9px #120f0b70}
 .slot.standby-card::before{content:'';position:absolute;top:50%;left:50%;width:33%;aspect-ratio:1;border-radius:50%;background:#cbb183;mask:radial-gradient(circle at 73% 23%,transparent 47%,#000 49%);transform:translate(-50%,-50%) rotate(-14deg)}
 .card-picture{position:relative;width:100%;aspect-ratio:300/527;display:grid;place-items:center;background:#30291e;border-radius:5px;color:#d1b993;font-size:11px;text-align:center;padding:0 4px;cursor:zoom-in}
 .card-picture:disabled{cursor:default}
@@ -449,26 +448,32 @@ body:has(#cardZoom[open]){overflow:hidden}
   #reading .reading-screen h2 {grid-row:2;line-height:1.2;font-size:clamp(20px,5.8vw,27px);margin:0}
   .reading-screen #hint {grid-row:3;line-height:1.4;min-height:17px;margin:0 0 3px}
   .reading-screen .stage {
+    --row-gap:7px;
+    --row-caption:36px;
+    --preferred-face:clamp(66px,calc(152px - (var(--layout-rows) - 1) * 31px),152px);
+    --preferred-table:calc(16px + var(--layout-rows) * (var(--preferred-face) + var(--row-caption)) + (var(--layout-rows) - 1) * var(--row-gap));
     grid-row:4;display:grid;place-items:center;
     grid-template:minmax(0,1fr) / minmax(0,1fr);
+    place-self:center;
+    width:min(100%,max(260px,calc(var(--layout-tracks) * 31px + 14px)));
+    height:min(100%,max(280px,var(--preferred-table)));
     container-type:size;
     min-height:0;margin:0;padding:8px 7px;
   }
+  .reading-screen .stage[data-dense] {--row-caption:56px}
   .reading-screen .draw-actions,.reading-screen #actions {grid-row:5;margin:0;align-self:end}
   .reading-screen .draw-actions .primary {min-height:46px}
   .reading-screen .decoration {display:none}
   .reading-screen .ritual-scene {width:100%;height:100%;max-height:230px}
   .reading-screen .slots {
-    --row-gap:5px;
     --row-height:calc((100cqh - (var(--layout-rows) - 1) * var(--row-gap)) / var(--layout-rows));
-    --face-height:clamp(28px,calc(var(--row-height) - 49px),255px);
+    --face-height:clamp(28px,calc(var(--row-height) - var(--row-caption)),var(--preferred-face));
     --face-width:calc(var(--face-height) * 300 / 527);
     row-gap:var(--row-gap);
   }
   .reading-screen .slots[data-layout] {
-    height:100%;
-    grid-template-rows:repeat(var(--layout-rows),minmax(0,1fr));
-    align-items:center;
+    grid-template-rows:repeat(var(--layout-rows),auto);
+    align-items:start;
   }
   .reading-screen .card-picture,.reading-screen .slot.standby-card {
     width:min(100%,var(--face-width));
@@ -487,6 +492,14 @@ body:has(#cardZoom[open]){overflow:hidden}
   }
   .reading-screen .retry-face {min-height:24px;margin-top:3px;padding:1px 2px}
   .reading-screen + .spread-guide {margin-top:20px}
+}
+@media (max-width:700px) and (max-height:650px) and (orientation:portrait) {
+  main:has(#reading:not(.hidden)) {padding-top:14px}
+  main:has(#reading:not(.hidden)) > header {height:30px}
+  .reading-screen {height:calc(100svh - 44px);row-gap:4px}
+  .reading-screen .stage[data-dense] {--row-caption:48px}
+  .reading-screen [data-dense] .slots[data-layout] .position-label,
+  .reading-screen [data-dense] .slots .card h3 {font-size:9.5px;line-height:1.1;margin-top:2px}
 }
 </style>
 <dialog id="cardZoom" aria-labelledby="zoomTitle">
