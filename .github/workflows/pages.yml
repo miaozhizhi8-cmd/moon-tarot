@@ -18,12 +18,41 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check out the public-domain Rider–Waite–Smith card scans
+        uses: actions/checkout@v4
+        with:
+          repository: sixseeds/tarot-api
+          ref: 71825eed74683305b139a669b23ca5dc12f76857
+          path: deck-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install image processing dependency
+        run: python -m pip install Pillow==12.2.0
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Prepare website
         run: |
           mkdir -p public
           cp index.html public/index.html
+          mkdir -p public/cards
+          python - <<'PY'
+          from pathlib import Path
+
+          from PIL import Image, ImageOps
+
+          source = Path('deck-source/cards')
+          target = Path('public/cards')
+          names = [f'ar{i:02}' for i in range(22)]
+          names += [f'{suit}{i:02}' for suit in ('wa', 'cu', 'sw', 'pe') for i in range(1, 15)]
+
+          for name in names:
+              with Image.open(source / f'{name}.jpg') as card:
+                  picture = ImageOps.exif_transpose(card).convert('RGB')
+                  picture.thumbnail((560, 980), Image.Resampling.LANCZOS)
+                  picture.save(target / f'{name}.jpg', quality=86, optimize=True)
+          PY
           touch public/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
