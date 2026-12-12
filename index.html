@@ -381,6 +381,7 @@ function renderStandbyCards(spread) {
     const back = document.createElement('div');
     back.className = 'slot standby-card';
     back.setAttribute('aria-hidden', 'true');
+    back.innerHTML = '<span class="standby-card-front"></span>';
     card.append(back);
     placeCard(card, spread.positions?.[index], index);
     return card;
@@ -395,7 +396,10 @@ start = function(i) {
   window.scrollTo(0, 0);
 };
 </script><style>
-.slot.standby-card{position:relative;display:grid;place-items:center;width:100%;min-height:0;aspect-ratio:300/527;border:1px solid #372c1e;border-radius:7px;background:#1b1813;box-shadow:0 3px 9px #120f0bbb}
+.slot.standby-card{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;min-height:0;aspect-ratio:300/527;border:0;border-radius:7px;background:none}
+.slot.standby-card::after,.standby-card-front{position:absolute;inset:0;border-radius:inherit}
+.slot.standby-card::after{content:'';display:block;z-index:-2;background:#51432c;transform:translate(2px,4px)}
+.standby-card-front{z-index:-1;background:#1b1813;box-shadow:0 3px 9px #120f0b70}
 .slot.standby-card::before{content:'';position:absolute;top:50%;left:50%;width:33%;aspect-ratio:1;border-radius:50%;background:#cbb183;mask:radial-gradient(circle at 73% 23%,transparent 47%,#000 49%);transform:translate(-50%,-50%) rotate(-14deg)}
 .card-picture{position:relative;width:100%;aspect-ratio:300/527;display:grid;place-items:center;background:#30291e;border-radius:5px;color:#d1b993;font-size:11px;text-align:center;padding:0 4px;cursor:zoom-in}
 .card-picture:disabled{cursor:default}
