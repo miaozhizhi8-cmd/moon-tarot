@@ -206,7 +206,8 @@ function loadFace(card, picture, status, retry, token) {
   picture.hidden = true;
   status.textContent = '牌面加载中…';
   function attempt(index) {
-    const timer = setTimeout(() => finish(false), 8000);
+    const timeout = index === 0 ? 30000 : 8000;
+    const timer = setTimeout(() => finish(false), timeout);
     function finish(ok) {
       clearTimeout(timer);
       picture.onload = picture.onerror = null;
