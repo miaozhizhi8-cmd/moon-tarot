@@ -25,18 +25,134 @@ html{overflow-x:hidden}body{min-height:100dvh}main{width:100%;max-width:460px;pa
 </style><style>
 .spread .number,.spread p,.foot{display:none!important}.spread{min-height:128px;justify-content:center}.spread h3{margin:14px 0 0}.spread:first-child{min-height:133px}.spread:first-child h3{margin:0}.mini{width:62px;height:38px}.mini svg{display:block;width:62px;height:38px}.slot:after{display:none}.slot{cursor:default;background:#241e18;color:#776449}.draw-actions{text-align:center;margin:26px 0 0}.draw-actions .primary{min-width:160px;font-size:14px}.draw-actions .primary:disabled{opacity:.5}.progress{display:none}.slots{row-gap:24px}.card p{line-height:1.8}.spread-list-title{display:none}
 </style><script>
-spreads.push(
-{name:'身心灵牌阵',labels:['身体','心灵','精神']},
-{name:'事业牌阵',labels:['现状','优势','挑战','行动建议','发展方向']},
-{name:'爱情牌阵',labels:['你的期待','对方的期待','吸引力','关系阻碍','关系建议','未来趋势']},
-{name:'问题解决牌阵',labels:['核心问题','形成原因','需要放下','可用资源','行动建议']},
-{name:'马蹄牌阵',labels:['过去','现在','隐含影响','你的态度','外部影响','行动建议','可能结果']},
-{name:'凯尔特十字',labels:['现状','阻碍','基础','过去','目标','近期发展','你的态度','外部环境','希望与恐惧','可能结果']},
-{name:'月度指引牌阵',labels:['本月主题','机会','挑战','行动建议']}
+function complexSpread(name, use, example, cards) {
+  const positions = cards.map(([x, y, label, meaning, crossing = false]) => ({x, y, label, meaning, crossing}));
+  return {name, use, example, positions, labels: positions.map(p => p.label)};
+}
+
+spreads.splice(2, spreads.length - 2,
+  complexSpread('二选一牌阵', '适合摆在眼前的两个具体选择。先看当前处境，再并排比较两条路的发展与可能结果。', '面对两份工作邀约，我分别会遇到怎样的发展和取舍？', [
+    [4, 2, '当前处境', '你现在站在哪里，是什么让这个决定变得重要。'],
+    [2, 1, 'A 的发展', '选择 A 后，起初会面对的状况和需要适应的变化。'],
+    [6, 1, 'B 的发展', '选择 B 后，起初会面对的状况和需要适应的变化。'],
+    [0, 0, 'A 的结果', '沿着 A 继续走，可能形成的结果和需要承担的代价。'],
+    [8, 0, 'B 的结果', '沿着 B 继续走，可能形成的结果和需要承担的代价。']
+  ]),
+  complexSpread('关系牌阵', '适合梳理一段已有的关系，包括亲密关系、友情或家人之间的互动。', '我们最近总在同一件事上争执，我能怎么改善相处方式？', [
+    [0, 0, '你的状态', '你带进这段关系的感受、需求或期待。'],
+    [2, 0, '对方的位置', '从你的观察出发，对方在互动中呈现的行为或角色。'],
+    [0, 1, '关系现状', '你们目前反复出现的互动模式。'],
+    [2, 1, '未来走向', '如果互动方式延续，关系可能往哪里发展。']
+  ]),
+  complexSpread('五张牌阵', '适合把一件头绪较多的事拆开，依次看现状、阻碍、潜在影响与下一步。', '手上的项目迟迟没有进展，我该从哪里调整？', [
+    [2, 0, '现状', '问题目前所处的阶段。'],
+    [0, 1, '阻碍', '眼下最直接的阻力。'],
+    [4, 1, '潜在影响', '容易被忽略、但可能改变局面的因素。'],
+    [1, 2, '建议', '你现在有能力采取的一个行动。'],
+    [3, 2, '走向', '按当前条件继续发展，可能出现的局面。']
+  ]),
+  complexSpread('身心灵牌阵', '适合做简短的自我梳理，查看日常节奏、情绪和内在方向。', '这一周，我最想把注意力放在哪一方面？', [
+    [0, 0, '身体', '留意身体感受和睡眠、休息、活动等日常节奏。'],
+    [2, 0, '心灵', '此刻需要被看见或照料的情绪。'],
+    [4, 0, '精神', '让你感到有方向的价值、信念或长期愿望。']
+  ]),
+  complexSpread('事业牌阵', '适合梳理求职、转岗、当前工作停滞或职业发展的问题。', '我想转岗，目前最值得准备的是什么？', [
+    [2, 0, '现状', '你目前的位置和手头的工作条件。'],
+    [0, 1, '优势', '你已经拥有且可以用起来的能力或经验。'],
+    [4, 1, '挑战', '需要投入时间或和他人协商的难点。'],
+    [1, 2, '行动建议', '可以率先尝试的实际步骤。'],
+    [3, 2, '发展方向', '值得进一步探索的职业路径。']
+  ]),
+  complexSpread('爱情牌阵', '适合思考亲密关系里的期待、吸引力、分歧和相处方式。', '如果我想继续发展这段关系，哪些期待值得先谈清楚？', [
+    [0, 0, '你的期待', '你希望从这段关系获得或共同建立什么。'],
+    [2, 0, '对方的期待', '从已发生的互动看，值得向对方确认的期待。'],
+    [4, 0, '吸引力', '让双方愿意靠近、保持联结的部分。'],
+    [0, 1, '关系阻碍', '容易造成误解、疏远或停滞的因素。'],
+    [2, 1, '关系建议', '你可以主动调整的相处方式。'],
+    [4, 1, '未来趋势', '目前相处方式延续下去时，可能出现的变化。']
+  ]),
+  complexSpread('问题解决牌阵', '适合已经知道哪里卡住，却不知道如何拆解或开始行动的情况。', '我反复拖延这件事，什么办法能帮我迈出第一步？', [
+    [2, 0, '核心问题', '真正需要解决的事情。'],
+    [0, 1, '形成原因', '让问题出现或反复的关键因素。'],
+    [4, 1, '需要放下', '已经失去作用的假设、习惯或期待。'],
+    [1, 2, '可用资源', '眼下可以借助的人、经验、工具或条件。'],
+    [3, 2, '行动建议', '最适合先试的具体做法。']
+  ]),
+  complexSpread('马蹄牌阵', '适合看清一件事从过去到现在的变化，尤其是自身态度和外部条件如何共同影响它。', '这段合作经历了什么变化，我接下来能做什么？', [
+    [0, 2, '过去', '促成现在局面的早期经历或决定。'],
+    [2, 1, '现在', '此刻最突出的情况。'],
+    [4, 0, '隐含影响', '尚未看清但正在起作用的因素。'],
+    [6, 0, '你的态度', '你的预期、判断或应对方式。'],
+    [8, 0, '外部影响', '环境、时机或其他人的行为带来的变化。'],
+    [10, 1, '行动建议', '在现有条件下可以采取的动作。'],
+    [12, 2, '可能结果', '当前趋势继续时，可能抵达的状态。']
+  ]),
+  complexSpread('凯尔特十字', '适合深入梳理持续一段时间、受多方因素影响的复杂问题。左侧十字看事件，右侧四张从下到上看立场、环境、心理和结果。', '为什么我在这次长期转型中陷入反复，哪些条件最值得重新考虑？', [
+    [2, 1, '现状', '把整个问题带到你面前的当前局面。'],
+    [4, 1, '阻碍', '与现状交叉作用的挑战或紧张点。', true],
+    [2, 2, '基础', '藏在表面问题下的根源或长期条件。'],
+    [0, 1, '过去', '仍在影响现在的事件或经历。'],
+    [2, 0, '目标', '你意识到的愿望、计划或希望抵达的位置。'],
+    [6, 1, '近期发展', '接下来最可能进入视野的变化。'],
+    [9, 3, '你的态度', '你怎样理解自己的位置，以及准备如何回应。'],
+    [9, 2, '外部环境', '身边的人、制度或环境对问题的影响。'],
+    [9, 1, '希望与恐惧', '影响判断的渴望、担忧或两者的拉扯。'],
+    [9, 0, '可能结果', '综合前面各位置，当前局势可能形成的结果。']
+  ]),
+  complexSpread('月度指引牌阵', '适合月初设定重点，或月中重新安排精力。', '这个月我该把哪件事放在优先位置？', [
+    [0, 0, '本月主题', '本月值得持续关注的一条主线。'],
+    [2, 0, '机会', '可以主动把握的时间、资源或邀请。'],
+    [0, 1, '挑战', '需要提前留出余量应对的部分。'],
+    [2, 1, '行动建议', '可以落实到本月日程的一件事。']
+  ]),
+  complexSpread('一周复盘牌阵', '适合在一周结束时回看精力如何分配，并决定下周怎么调整。', '这一周什么值得延续，什么该停下来？', [
+    [1, 0, '一周主题', '贯穿这一周的事件或感受。'],
+    [0, 1, '值得保留', '有效且值得延续的做法。'],
+    [2, 1, '需要放下', '继续投入也难以推进的负担。'],
+    [1, 2, '下周第一步', '下周可以尽早完成的小行动。']
+  ]),
+  complexSpread('个人成长牌阵', '适合探索反复出现的行为模式，找一个愿意持续练习的方向。', '我每次遇到冲突就想回避，可以从哪里练习？', [
+    [2, 0, '目前的我', '此刻的处境和惯常反应。'],
+    [0, 1, '旧模式', '反复出现、正在影响你的做法。'],
+    [4, 1, '已有力量', '已经具备但还没有充分使用的能力。'],
+    [0, 2, '需要支持', '可以求助或需要更多照料的地方。'],
+    [4, 2, '练习方向', '值得在日常中尝试的新回应。'],
+    [2, 3, '成长迹象', '用来观察练习是否有效的变化。']
+  ]),
+  complexSpread('合作伙伴牌阵', '适合在合作开始前对齐期待，也可用于复盘已经出现分歧的合作。', '共同做这个项目之前，我们要先谈清楚什么？', [
+    [0, 0, '你的投入', '你愿意贡献的资源和希望保留的边界。'],
+    [4, 0, '对方的投入', '对方已明确能投入的资源和时间。'],
+    [2, 1, '共同目标', '双方可以用来判断进度的共同成果。'],
+    [0, 2, '潜在分歧', '容易对职责、时间或收益产生不同理解的地方。'],
+    [4, 2, '协作资源', '有助于减少误解的流程、工具或支持。'],
+    [2, 3, '下一步', '适合尽早确认的约定或行动。']
+  ]),
+  complexSpread('创作灵感牌阵', '适合写作、插画或其他创作卡壳时，重新寻找素材、冲突和切入点。', '这个故事卡在中段，我可以从哪个人物或场景重新切入？', [
+    [0, 0, '灵感种子', '此刻最值得放大的意象、情绪或场景。'],
+    [2, 0, '潜在冲突', '能让角色、主题或形式产生张力的矛盾。'],
+    [4, 0, '创作资源', '已经有、可以重新组合起来的素材。'],
+    [1, 1, '换个视角', '可以从哪个角度重新理解当前卡点。'],
+    [3, 1, '现在动笔', '适合立即制作或写出的小片段。']
+  ]),
+  complexSpread('季度展望牌阵', '适合规划接下来的三个月，把长期意图拆成阶段重点。', '接下来三个月，我怎样在主业和创作之间分配时间？', [
+    [2, 0, '季度主线', '这个季度最想坚持的一个方向。'],
+    [0, 1, '第一个月', '起步阶段可以先清理或建立的条件。'],
+    [2, 1, '第二个月', '中段最值得投入或调整的地方。'],
+    [4, 1, '第三个月', '收尾时值得检视或落地的成果。'],
+    [1, 2, '可用支持', '能帮助你维持进度的人、资源或习惯。'],
+    [3, 2, '注意事项', '最容易挤占精力或打乱计划的因素。']
+  ])
 );
-// Filled silhouettes keep the icons consistent without outlines.
-const iconLayouts=[[[7,9],[25,9],[43,9]],[[25,9]],[[25,0],[10,18],[40,18]],[[10,0],[40,0],[10,18],[40,18]],[[25,0],[7,9],[43,9],[16,21],[34,21]],[[7,9],[25,9],[43,9]],[[25,0],[7,9],[43,9],[16,21],[34,21]],[[9,0],[25,0],[41,0],[9,20],[25,20],[41,20]],[[25,0],[7,9],[43,9],[16,21],[34,21]],[[0,21],[8,9],[17,0],[26,0],[35,0],[44,9],[52,21]],[[18,11],[30,11],[18,0],[6,11],[18,23],[42,11],[54,0],[54,9],[54,18],[54,27]],[[10,0],[40,0],[10,18],[40,18]]];
-function spreadIcon(i){return '<svg viewBox="0 0 66 42" aria-hidden="true">'+iconLayouts[i].map(([x,y],j)=>`<rect x="${x}" y="${y}" width="10" height="15" rx="2" fill="${j%2?'#8b744e':'#c5ab7b'}"/>`).join('')+'</svg>'}
+function spreadIcon(i) {
+  const positions = spreads[i].positions ?? [{x:0, y:0}];
+  const width = Math.max(...positions.map(p => p.x)) * 7 + 12;
+  const height = Math.max(...positions.map(p => p.y)) * 18 + 17;
+  const rectangles = positions.map(({x, y, crossing}, j) => {
+    const rotation = crossing ? ` transform="rotate(90 ${x * 7 + 6} ${y * 18 + 8.5})"` : '';
+    return `<rect x="${x * 7 + 1}" y="${y * 18 + 1}" width="10" height="15" rx="2" fill="${j % 2 ? '#8b744e' : '#c5ab7b'}"${rotation}/>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${width} ${height}" aria-hidden="true">${rectangles}</svg>`;
+}
 const firstArt=document.querySelector('.featured-art').outerHTML;
 $('spreads').innerHTML=spreads.map((s,i)=>`<button class="spread" data-i="${i}">${i===0?firstArt:`<div class="mini">${spreadIcon(i)}</div>`}<h3>${s.name}</h3></button>`).join('');
 const drawActions=document.createElement('div');drawActions.className='draw-actions hidden';drawActions.innerHTML='<button class="primary" id="drawAll">抽牌</button>';$('reading').insertBefore(drawActions,$('progress'));
@@ -84,6 +200,8 @@ function cardImage(card) {
 
 function loadFace(card, picture, status, retry, token) {
   const sources = [cardImage(card), url(card)];
+  const face = picture.closest('button');
+  face.disabled = true;
   retry.hidden = true;
   picture.hidden = true;
   status.textContent = '牌面加载中…';
@@ -96,6 +214,7 @@ function loadFace(card, picture, status, retry, token) {
       if (ok) {
         picture.hidden = false;
         status.hidden = true;
+        face.disabled = false;
         return;
       }
       picture.removeAttribute('src');
@@ -114,6 +233,17 @@ function loadFace(card, picture, status, retry, token) {
   attempt(0);
 }
 
+function openCardZoom(picture, title, position) {
+  const zoom = $('cardZoom');
+  const largePicture = $('zoomPicture');
+  largePicture.src = picture.currentSrc || picture.src;
+  largePicture.alt = title;
+  largePicture.classList.toggle('reversed', picture.classList.contains('reversed'));
+  $('zoomTitle').textContent = title;
+  $('zoomPosition').textContent = position ? position.label + ' · ' + position.meaning : '';
+  zoom.showModal();
+}
+
 reveal = function() {
   busy = true;
   const token = round;
@@ -128,9 +258,11 @@ reveal = function() {
   slots.replaceChildren();
 
   for (const d of [...drawn].sort((a, b) => a.slot - b.slot)) {
+    const position = spreads[active].positions?.[d.slot];
     const card = document.createElement('div');
     card.className = 'card';
-    const face = document.createElement('div');
+    const face = document.createElement('button');
+    face.type = 'button';
     face.className = 'card-picture';
     const picture = new Image();
     picture.alt = d.card.name;
@@ -138,12 +270,28 @@ reveal = function() {
     const status = document.createElement('span');
     face.append(picture, status);
     const title = document.createElement('h3');
-    title.textContent = d.card.name + ' · ' + (d.reverse ? '逆位' : '正位');
+    title.textContent = d.card.name + ' · ';
+    const orientation = document.createElement('span');
+    orientation.className = 'card-orientation';
+    orientation.textContent = d.reverse ? '逆位' : '正位';
+    title.append(orientation);
+    face.setAttribute('aria-label', '放大查看' + title.textContent);
+    face.addEventListener('click', () => openCardZoom(picture, title.textContent, position));
     const retry = document.createElement('button');
     retry.className = 'secondary retry-face';
     retry.textContent = '重试牌面';
     retry.onclick = () => loadFace(d.card, picture, status, retry, token);
-    card.append(face, title, retry);
+    card.append(face);
+    if (position) {
+      card.style.gridColumn = (position.x + 1) + ' / span 2';
+      card.style.gridRow = position.y + 1;
+      card.toggleAttribute('data-crossing', position.crossing);
+      const label = document.createElement('p');
+      label.className = 'position-label';
+      label.textContent = (d.slot + 1) + ' ' + position.label;
+      card.append(label);
+    }
+    card.append(title, retry);
     slots.append(card);
     retry.onclick();
   }
@@ -151,7 +299,7 @@ reveal = function() {
   function showResults() {
     scene.remove();
     if (round !== token) return;
-    hint.textContent = '抽牌完成';
+    hint.textContent = '抽牌完成，点击牌面查看大图';
     slots.classList.remove('hidden');
     $('actions').classList.remove('hidden');
     refreshContinue();
@@ -174,11 +322,86 @@ const startWithoutThreeLabels=start;start=function(i){startWithoutThreeLabels(i)
 </script><style>
 .stage{background-color:#211e19;background-image:radial-gradient(ellipse at 50% 35%,rgba(173,147,105,.045),transparent 75%);box-shadow:inset 0 0 35px rgba(0,0,0,.1);min-height:280px}.stage.empty-table{min-height:280px}.empty-table #slots{display:none!important}.ritual-scene{height:230px}
 </style><script>
-const startOnCloth=start;start=function(i){startOnCloth(i);$('slots').innerHTML='';$('slots').parentElement.classList.add('empty-table')};
+function renderSpreadGuide(spread) {
+  const guide = $('spreadGuide');
+  const slots = $('slots');
+  guide.hidden = !spread.positions;
+  slots.toggleAttribute('data-layout', Boolean(spread.positions));
+  if (!spread.positions) return;
+  slots.style.removeProperty('grid-template-columns');
+  slots.style.removeProperty('max-width');
+  slots.style.setProperty('--layout-tracks', Math.max(...spread.positions.map(p => p.x)) + 2);
+  $('spreadUse').textContent = spread.use;
+  $('spreadExample').textContent = spread.example;
+  const positions = spread.positions.map(({label, meaning}) => {
+    const item = document.createElement('li');
+    const name = document.createElement('strong');
+    name.textContent = label;
+    const description = document.createElement('span');
+    description.textContent = meaning;
+    item.append(name, description);
+    return item;
+  });
+  $('spreadPositions').replaceChildren(...positions);
+}
+const startOnCloth=start;start=function(i){startOnCloth(i);$('slots').innerHTML='';$('slots').parentElement.classList.add('empty-table');renderSpreadGuide(spreads[i])};
 const revealOnCloth=reveal;reveal=async function(){$('slots').parentElement.classList.remove('empty-table');await revealOnCloth()};
 </script><style>
-.card-picture{position:relative;aspect-ratio:300/527;display:grid;place-items:center;background:#30291e;border-radius:5px;color:#d1b993;font-size:11px;text-align:center;padding:0 4px}
+.card-picture{position:relative;width:100%;aspect-ratio:300/527;display:grid;place-items:center;background:#30291e;border-radius:5px;color:#d1b993;font-size:11px;text-align:center;padding:0 4px;cursor:zoom-in}
+.card-picture:disabled{cursor:default}
 .card-picture img{position:absolute;inset:0;height:100%}
 .card-picture img[hidden],.retry-face[hidden]{display:none}
 .retry-face{min-height:44px;padding:8px 9px;letter-spacing:0;margin-top:6px}
-</style></body></html>
+main:has(#reading:not(.hidden) #slots[data-layout]){max-width:920px}
+.slots[data-layout]{display:grid;grid-template-columns:repeat(var(--layout-tracks),minmax(0,1fr));column-gap:clamp(2px,1vw,10px);row-gap:clamp(14px,3vw,30px);align-items:start;max-width:calc(var(--layout-tracks) * 54px)}
+.slots.hidden[data-layout]{display:none}
+.slots[data-layout] .position-label{display:block;margin:.5rem 0 0;color:#ebd3a5;font-size:clamp(11px,2.6vw,15px);line-height:1.45;overflow-wrap:anywhere}
+.slots[data-layout] .card h3{margin:4px 0 0;color:#b6a995;font-size:clamp(11px,2.5vw,13px);overflow-wrap:anywhere}
+.card-orientation{white-space:nowrap}
+.slots[data-layout] .retry-face{width:100%;font-size:11px;padding:6px 3px}
+.card[data-crossing] .card-picture{aspect-ratio:527/300;margin-block-start:59%;overflow:hidden}
+.card[data-crossing] .card-picture img{inset:50% auto auto 50%;width:56.93%;height:175.67%;transform:translate(-50%,-50%) rotate(90deg)}
+.card[data-crossing] .card-picture img.reversed{transform:translate(-50%,-50%) rotate(270deg)}
+.spread-guide{margin-top:28px;padding:22px clamp(15px,4vw,30px);background:#1c1915;border:1px solid #4c3e2b;border-radius:18px;color:#dfd4c1;line-height:1.65}
+.spread-guide h3{margin:0 0 6px;font-size:16px;color:#ead7b3}
+.spread-guide p{margin:0 0 18px;color:#cbbdab;font-size:15px}
+.spread-guide ol{margin:0;padding-inline-start:1.5rem}
+.spread-guide li{padding:9px 0;border-bottom:1px solid #3a322a;font-size:14px}
+.spread-guide li:last-child{border:0}
+.spread-guide li::marker{color:#c5ab7b}
+.spread-guide li strong,.spread-guide li span{display:block}
+.spread-guide li span{color:#cbbdab}
+.spread-guide[hidden]{display:none}
+#cardZoom{width:min(92vw,560px);max-height:94dvh;margin:auto;padding:0;color:#ede0ce;background:#211c16;border:1px solid #675237;border-radius:16px}
+#cardZoom::backdrop{background:rgba(12,10,8,.82)}
+.zoom-content{padding:12px 18px 18px}
+.zoom-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.zoom-bar h2{font:500 18px/1.4 system-ui,sans-serif;color:#ead7b3;margin:0;letter-spacing:0;text-align:start}
+#zoomClose{padding:8px 12px;background:#33291e;border-radius:8px;min-height:44px;flex:none}
+#zoomPicture{display:block;width:auto;height:auto;max-width:100%;max-height:68dvh;margin:auto;object-fit:contain;border-radius:5px}
+#zoomPicture.reversed{transform:rotate(180deg)}
+#zoomPosition{margin:12px 0 0;text-align:center;line-height:1.5;color:#e1cbac}
+#zoomPosition:empty{display:none}
+body:has(#cardZoom[open]){overflow:hidden}
+</style>
+<dialog id="cardZoom" aria-labelledby="zoomTitle">
+  <div class="zoom-content">
+    <div class="zoom-bar"><h2 id="zoomTitle"></h2><button type="button" id="zoomClose" autofocus>关闭</button></div>
+    <img id="zoomPicture" alt="">
+    <p id="zoomPosition"></p>
+  </div>
+</dialog>
+<script>
+const spreadGuide = document.createElement('section');
+spreadGuide.id = 'spreadGuide';
+spreadGuide.className = 'spread-guide';
+spreadGuide.hidden = true;
+spreadGuide.setAttribute('aria-labelledby', 'spreadGuideTitle');
+spreadGuide.innerHTML = '<h3 id="spreadGuideTitle">适合问什么</h3><p id="spreadUse"></p><h3>提问示例</h3><p id="spreadExample"></p><h3>每个牌位代表什么</h3><ol id="spreadPositions"></ol>';
+$('reading').append(spreadGuide);
+$('zoomClose').onclick = () => $('cardZoom').close();
+$('cardZoom').addEventListener('click', event => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+});
+$('cardZoom').addEventListener('close', () => $('zoomPicture').removeAttribute('src'));
+</script></body></html>
