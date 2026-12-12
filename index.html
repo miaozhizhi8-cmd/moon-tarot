@@ -199,50 +199,65 @@ function cardImageFile(card) {
 
 function loadFace(card, picture, status, retry, token) {
   const file = cardImageFile(card);
-  const sources = ['./cards/' + file, 'https://sixseeds.github.io/tarot-api/cards/' + file, url(card)];
+  const sources = ['./cards/thumbs/' + file, './cards/' + file, 'https://sixseeds.github.io/tarot-api/cards/' + file, url(card)];
   const face = picture.closest('button');
   face.disabled = true;
   retry.hidden = true;
   picture.hidden = true;
-  status.textContent = '牌面加载中…';
-  function attempt(index) {
-    const timeout = index === 0 ? 30000 : 8000;
-    const timer = setTimeout(() => finish(false), timeout);
-    function finish(ok) {
-      clearTimeout(timer);
-      picture.onload = picture.onerror = null;
-      if (round !== token) return;
-      if (ok) {
-        picture.hidden = false;
-        status.hidden = true;
-        face.disabled = false;
-        return;
-      }
-      picture.removeAttribute('src');
-      if (index + 1 < sources.length) {
-        attempt(index + 1);
-        return;
-      }
-      status.textContent = '牌面暂未加载';
-      retry.hidden = false;
-    }
-    picture.onload = () => finish(true);
-    picture.onerror = () => finish(false);
-    picture.src = sources[index];
-  }
   status.hidden = false;
-  attempt(0);
+  status.textContent = '牌面加载中…';
+  return new Promise(resolve => {
+    function attempt(index) {
+      const timeout = index < 2 ? 22000 : 8000;
+      const timer = setTimeout(() => finish(false), timeout);
+      function finish(ok) {
+        clearTimeout(timer);
+        picture.onload = picture.onerror = null;
+        if (round !== token) {
+          resolve();
+          return;
+        }
+        if (ok) {
+          picture.hidden = false;
+          status.hidden = true;
+          face.disabled = false;
+          resolve();
+          return;
+        }
+        picture.removeAttribute('src');
+        if (index + 1 < sources.length) {
+          attempt(index + 1);
+          return;
+        }
+        status.textContent = '牌面暂未加载';
+        retry.hidden = false;
+        resolve();
+      }
+      picture.onload = () => finish(true);
+      picture.onerror = () => finish(false);
+      picture.src = sources[index];
+    }
+    attempt(0);
+  });
 }
 
-function openCardZoom(picture, title, position) {
+function openCardZoom(picture, title, position, card) {
   const zoom = $('cardZoom');
   const largePicture = $('zoomPicture');
-  largePicture.src = picture.currentSrc || picture.src;
+  const preview = picture.currentSrc || picture.src;
+  largePicture.src = preview;
   largePicture.alt = title;
   largePicture.classList.toggle('reversed', picture.classList.contains('reversed'));
   $('zoomTitle').textContent = title;
   $('zoomPosition').textContent = position ? position.label + ' · ' + position.meaning : '';
   zoom.showModal();
+  if (new URL(preview).pathname.includes('/cards/thumbs/')) {
+    const fullSize = new Image();
+    fullSize.onload = () => {
+      if (zoom.open && largePicture.src === preview) largePicture.src = fullSize.src;
+    };
+    fullSize.src = './cards/' + cardImageFile(card);
+  }
 }
 
 reveal = function() {
@@ -257,6 +272,7 @@ reveal = function() {
   slots.classList.add('hidden');
   slots.parentElement.append(scene);
   slots.replaceChildren();
+  const pendingFaces = [];
 
   for (const d of [...drawn].sort((a, b) => a.slot - b.slot)) {
     const position = spreads[active].positions?.[d.slot];
@@ -265,10 +281,13 @@ reveal = function() {
     const face = document.createElement('button');
     face.type = 'button';
     face.className = 'card-picture';
+    face.disabled = true;
     const picture = new Image();
     picture.alt = d.card.name;
     picture.className = d.reverse ? 'reversed' : '';
+    picture.hidden = true;
     const status = document.createElement('span');
+    status.textContent = '牌面加载中…';
     face.append(picture, status);
     const title = document.createElement('h3');
     title.textContent = d.card.name + ' · ';
@@ -277,10 +296,11 @@ reveal = function() {
     orientation.textContent = d.reverse ? '逆位' : '正位';
     title.append(orientation);
     face.setAttribute('aria-label', '放大查看' + title.textContent);
-    face.addEventListener('click', () => openCardZoom(picture, title.textContent, position));
+    face.addEventListener('click', () => openCardZoom(picture, title.textContent, position, d.card));
     const retry = document.createElement('button');
     retry.className = 'secondary retry-face';
     retry.textContent = '重试牌面';
+    retry.hidden = true;
     retry.onclick = () => loadFace(d.card, picture, status, retry, token);
     card.append(face);
     if (position) {
@@ -294,8 +314,15 @@ reveal = function() {
     }
     card.append(title, retry);
     slots.append(card);
-    retry.onclick();
+    pendingFaces.push(retry.onclick);
   }
+
+  async function loadNextFace() {
+    while (round === token && pendingFaces.length) {
+      await pendingFaces.shift()();
+    }
+  }
+  for (let i = 0; i < 3; i++) void loadNextFace();
 
   function showResults() {
     scene.remove();
