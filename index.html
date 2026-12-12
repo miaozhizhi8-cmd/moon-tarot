@@ -260,6 +260,17 @@ function openCardZoom(picture, title, position, card) {
   }
 }
 
+function placeCard(card, position, index) {
+  if (!position) return;
+  card.style.gridColumn = (position.x + 1) + ' / span 2';
+  card.style.gridRow = position.y + 1;
+  card.toggleAttribute('data-crossing', position.crossing);
+  const label = document.createElement('p');
+  label.className = 'position-label';
+  label.textContent = (index + 1) + ' ' + position.label;
+  card.append(label);
+}
+
 reveal = function() {
   busy = true;
   const token = round;
@@ -303,15 +314,7 @@ reveal = function() {
     retry.hidden = true;
     retry.onclick = () => loadFace(d.card, picture, status, retry, token);
     card.append(face);
-    if (position) {
-      card.style.gridColumn = (position.x + 1) + ' / span 2';
-      card.style.gridRow = position.y + 1;
-      card.toggleAttribute('data-crossing', position.crossing);
-      const label = document.createElement('p');
-      label.className = 'position-label';
-      label.textContent = (d.slot + 1) + ' ' + position.label;
-      card.append(label);
-    }
+    placeCard(card, position, d.slot);
     card.append(title, retry);
     slots.append(card);
     pendingFaces.push(retry.onclick);
@@ -345,10 +348,8 @@ reveal = function() {
   setTimeout(showResults, 2000);
 };
 const startWithRitual=start;start=function(i){document.querySelectorAll('.ritual-scene').forEach(s=>{s.getAnimations({subtree:true}).forEach(a=>a.cancel());s.remove()});startWithRitual(i)};
-</script><script>
-const startWithoutThreeLabels=start;start=function(i){startWithoutThreeLabels(i);if(i===0)$('slots').querySelectorAll('.label').forEach(label=>label.remove())};
 </script><style>
-.stage{background-color:#211e19;background-image:radial-gradient(ellipse at 50% 35%,rgba(173,147,105,.045),transparent 75%);box-shadow:inset 0 0 35px rgba(0,0,0,.1);min-height:280px}.stage.empty-table{min-height:280px}.empty-table #slots{display:none!important}.ritual-scene{height:230px}
+.stage{background-color:#211e19;background-image:radial-gradient(ellipse at 50% 35%,rgba(173,147,105,.045),transparent 75%);box-shadow:inset 0 0 35px rgba(0,0,0,.1);min-height:280px}.ritual-scene{height:230px}
 </style><script>
 function renderSpreadGuide(spread) {
   const guide = $('spreadGuide');
@@ -372,9 +373,29 @@ function renderSpreadGuide(spread) {
   });
   $('spreadPositions').replaceChildren(...positions);
 }
-const startOnCloth=start;start=function(i){startOnCloth(i);$('slots').innerHTML='';$('slots').parentElement.classList.add('empty-table');renderSpreadGuide(spreads[i])};
-const revealOnCloth=reveal;reveal=async function(){$('slots').parentElement.classList.remove('empty-table');await revealOnCloth()};
+function renderStandbyCards(spread) {
+  const cards = spread.labels.map((_, index) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const back = document.createElement('div');
+    back.className = 'slot standby-card';
+    back.setAttribute('aria-hidden', 'true');
+    back.textContent = '✧';
+    card.append(back);
+    placeCard(card, spread.positions?.[index], index);
+    return card;
+  });
+  $('slots').replaceChildren(...cards);
+}
+const startWithStandby = start;
+start = function(i) {
+  startWithStandby(i);
+  renderSpreadGuide(spreads[i]);
+  renderStandbyCards(spreads[i]);
+};
 </script><style>
+.slot.standby-card{position:relative;display:grid;place-items:center;width:100%;min-height:0;aspect-ratio:300/527;border:1px solid #655137;border-radius:5px;background:#241e18;color:#c5ab7b;font-size:clamp(14px,4vw,28px);box-shadow:inset 0 0 12px #100d09}
+.slot.standby-card::before{content:'';position:absolute;inset:8% 11%;border:1px solid #826947;border-radius:3px;opacity:.72;pointer-events:none}
 .card-picture{position:relative;width:100%;aspect-ratio:300/527;display:grid;place-items:center;background:#30291e;border-radius:5px;color:#d1b993;font-size:11px;text-align:center;padding:0 4px;cursor:zoom-in}
 .card-picture:disabled{cursor:default}
 .card-picture img{position:absolute;inset:0;height:100%}
