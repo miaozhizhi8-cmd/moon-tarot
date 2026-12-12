@@ -188,25 +188,25 @@ if(deck.length!==78||new Set(deck.map(c=>c.file)).size!==78||deck.some(c=>!c.nam
 .ritual-scene{height:265px;position:relative;display:grid;place-items:center}.ritual-pack{position:relative;width:82px;height:140px}.ritual-back{position:absolute;inset:0;width:82px;height:140px;object-fit:cover;border-radius:7px;box-shadow:0 5px 15px #0006;will-change:transform}.ritual-caption{position:absolute;bottom:7px;color:#a28a64;font-size:11px;letter-spacing:3px}.ritual-face{position:relative;perspective:850px;aspect-ratio:300/527}.ritual-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s ease}.ritual-face.show .ritual-flip{transform:rotateY(180deg)}.ritual-front,.ritual-rear{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.ritual-front{transform:rotateY(180deg)}.card .ritual-rear img{width:100%;height:100%;object-fit:cover}.card .ritual-front img{width:100%;height:100%;object-fit:contain}.card .ritual-front img.reversed{transform:rotate(180deg)}.card.ritual-deal{animation:ritual-deal .4s ease both;animation-delay:var(--deal-delay)}@keyframes ritual-deal{from{opacity:0;transform:translateY(-25px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}@media(prefers-reduced-motion:reduce){.ritual-flip{transition:none}.card.ritual-deal{animation:none}}
 </style><script>
 // Alternate scans of the same Rider–Waite–Smith deck, hosted by tarot-api.
-function cardImage(card) {
+function cardImageFile(card) {
   const majorIndex = majorFiles.indexOf(card.file);
   const suits = {Wands:'wa', Cups:'cu', Swords:'sw', Pents:'pe'};
   const code = majorIndex >= 0
     ? 'ar' + String(majorIndex).padStart(2, '0')
     : card.file.replace(/^(Wands|Cups|Swords|Pents)/, suit => suits[suit]).slice(0, -4);
-  return 'https://raw.githubusercontent.com/sixseeds/tarot-api/main/cards/' +
-    code + '.jpg';
+  return code + '.jpg';
 }
 
 function loadFace(card, picture, status, retry, token) {
-  const sources = [cardImage(card), url(card)];
+  const file = cardImageFile(card);
+  const sources = ['./cards/' + file, 'https://sixseeds.github.io/tarot-api/cards/' + file, url(card)];
   const face = picture.closest('button');
   face.disabled = true;
   retry.hidden = true;
   picture.hidden = true;
   status.textContent = '牌面加载中…';
   function attempt(index) {
-    const timer = setTimeout(() => finish(false), 4500);
+    const timer = setTimeout(() => finish(false), 8000);
     function finish(ok) {
       clearTimeout(timer);
       picture.onload = picture.onerror = null;
